@@ -68,9 +68,21 @@
                                 <div class="space-y-3">
                                 @foreach ($alamats as $alamat)
                                     <div class="relative">
-                                                                                    <summary class="absolute top-3 right-3 z-10 list-none cursor-pointer inline-flex items-center gap-1.5 py-1.5 px-2.5 text-[12px] font-bold text-primary rounded-lg hover:bg-primary-light transition-colors">
-                                                 Edit
-                                            </summary>
+                                        <button type="button"
+                                            data-edit-address="{{ $alamat->id_alamat }}"
+                                            data-action="{{ route('customer.alamat.update', $alamat) }}"
+                                            data-label="{{ $alamat->label_alamat }}"
+                                            data-penerima="{{ $alamat->nama_penerima }}"
+                                            data-telepon="{{ $alamat->nomor_telepon }}"
+                                            data-provinsi="{{ $alamat->desa->kecamatan->kota->id_provinsi }}"
+                                            data-kota="{{ $alamat->desa->kecamatan->id_kota }}"
+                                            data-kecamatan="{{ $alamat->desa->id_kecamatan }}"
+                                            data-desa="{{ $alamat->id_desa }}"
+                                            data-detail="{{ $alamat->detail_alamat }}"
+                                            data-utama="{{ $alamat->is_utama ? '1' : '0' }}"
+                                            class="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 py-1.5 px-2.5 text-[12px] font-bold text-primary rounded-lg hover:bg-primary-light transition-colors">
+                                            <i class="fi fi-rr-edit"></i> Edit
+                                        </button>
                                         <label class="flex items-start gap-3 p-4 pr-32 bg-white rounded-xl cursor-pointer border-[1.5px] border-g200 hover:border-primary transition-all has-[:checked]:border-primary has-[:checked]:bg-primary-light/50 has-[:checked]:ring-4 has-[:checked]:ring-primary/10">
                                             <input type="radio" name="id_alamat" value="{{ $alamat->id_alamat }}"
                                                 {{ $alamat->is_utama || (!$alamats->contains(fn ($item) => $item->is_utama) && $loop->first) ? 'checked' : '' }}
@@ -88,79 +100,17 @@
                                 @endforeach
                                 </div>
                                 <div class="mt-4 flex flex-wrap items-center gap-3">
-                                    <a href="{{ route('customer.profile', ['tab' => 'alamat']) }}" class="inline-flex items-center gap-2 py-2.5 px-4 border border-primary text-primary rounded-xl font-bold text-[12px] hover:bg-primary-light transition-colors">
+                                    <button type="button" data-open-add-address class="inline-flex items-center gap-2 py-2.5 px-4 border border-primary text-primary rounded-xl font-bold text-[12px] hover:bg-primary-light transition-colors">
                                         <i class="fi fi-rr-plus"></i> Tambah alamat baru
-                                    </a>
+                                    </button>
                                 </div>
                             @else
                                 <x-alert type="warning" class="mb-4">
                                     Anda belum memiliki alamat pengiriman. Tambahkan alamat terlebih dahulu untuk menghitung ongkos kirim.
                                 </x-alert>
-                                <button type="button" id="showCheckoutAddressForm" class="py-3 px-5 border border-primary text-primary rounded-xl font-bold hover:bg-primary-light transition-colors">
+                                <button type="button" id="showCheckoutAddressForm" data-open-add-address class="py-3 px-5 border border-primary text-primary rounded-xl font-bold hover:bg-primary-light transition-colors">
                                     <i class="fi fi-rr-plus"></i> Tambah Alamat
                                 </button>
-                                <form method="POST" action="{{ route('customer.alamat.store') }}" id="checkoutAddressForm" class="hidden mt-5 border-t border-g100 pt-5 checkout-location-form">
-                                    @csrf
-                                    <input type="hidden" name="redirect_to" value="checkout">
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                                        <div>
-                                            <x-label>Label Alamat</x-label>
-                                            <x-input type="text" name="label_alamat" required placeholder="Rumah" />
-                                        </div>
-                                        <div>
-                                            <x-label>Nama Penerima</x-label>
-                                            <x-input type="text" name="nama_penerima" required placeholder="Nama penerima" />
-                                        </div>
-                                    </div>
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                                        <div>
-                                            <x-label>Nomor Telepon</x-label>
-                                            <x-input type="text" name="nomor_telepon" required placeholder="08..." />
-                                        </div>
-                                    </div>
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                                        <div>
-                                            <x-label>Provinsi</x-label>
-                                            <x-select name="id_provinsi" class="provinsi-select" required>
-                                                <option value="">-- Pilih Provinsi --</option>
-                                                @foreach($provinsis as $provinsi)
-                                                    <option value="{{ $provinsi->id_provinsi }}">{{ $provinsi->nama_provinsi }}</option>
-                                                @endforeach
-                                            </x-select>
-                                        </div>
-                                        <div>
-                                            <x-label>Kota/Kabupaten</x-label>
-                                            <x-select name="id_kota" class="kota-select" required disabled>
-                                                <option value="">-- Pilih Kota --</option>
-                                            </x-select>
-                                        </div>
-                                    </div>
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                                        <div>
-                                            <x-label>Kecamatan</x-label>
-                                            <x-select name="id_kecamatan" class="kecamatan-select" required disabled>
-                                                <option value="">-- Pilih Kecamatan --</option>
-                                            </x-select>
-                                        </div>
-                                        <div>
-                                            <x-label>Desa/Kelurahan</x-label>
-                                            <x-select name="id_desa" class="desa-select" required disabled>
-                                                <option value="">-- Pilih Desa --</option>
-                                            </x-select>
-                                        </div>
-                                    </div>
-                                    <div class="mb-4">
-                                        <x-label>Detail Alamat</x-label>
-                                        <x-textarea name="detail_alamat" rows="3" required placeholder="Jalan, RT/RW, patokan"></x-textarea>
-                                    </div>
-                                    <label class="flex items-center gap-2 text-[13px] font-bold text-g800 cursor-pointer mb-5">
-                                        <input type="checkbox" name="is_utama" value="1" checked class="w-4 h-4 accent-primary rounded text-primary focus:ring-primary">
-                                        Jadikan sebagai alamat utama
-                                    </label>
-                                    <x-button type="submit" class="py-3 px-6">
-                                        <i class="fi fi-rr-disk"></i> Simpan Alamat
-                                    </x-button>
-                                </form>
                             @endif
                         </x-card>
 
@@ -274,6 +224,165 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Modal Edit Alamat (di luar #checkoutForm) -->
+            <div id="editAddressModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-g900/50 p-4 overflow-y-auto">
+                <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-6 my-8">
+                    <div class="flex items-center justify-between gap-3 mb-5 pb-3 border-b border-g100">
+                        <h4 class="font-heading text-lg font-extrabold text-g900 flex items-center gap-2">
+                            <i class="fi fi-rr-edit text-primary"></i> Edit Alamat Pengiriman
+                        </h4>
+                        <button type="button" data-close-edit-modal class="text-g500 hover:text-g800 text-sm font-bold transition-colors">
+                            <i class="fi fi-rr-cross-small text-lg"></i>
+                        </button>
+                    </div>
+                    <form id="checkoutEditAddressForm" method="POST" action="" class="grid gap-4 location-form">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="redirect_to" value="checkout">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <x-label>Label Alamat</x-label>
+                                <x-input type="text" name="label_alamat" id="edit_label_alamat" required placeholder="Rumah" />
+                            </div>
+                            <div>
+                                <x-label>Nama Penerima</x-label>
+                                <x-input type="text" name="nama_penerima" id="edit_nama_penerima" required placeholder="Nama penerima" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <x-label>Nomor Telepon</x-label>
+                                <x-input type="text" name="nomor_telepon" id="edit_nomor_telepon" required placeholder="08..." />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <x-label>Provinsi</x-label>
+                                <x-select name="id_provinsi" id="edit_id_provinsi" class="provinsi-select" required>
+                                    <option value="">-- Pilih Provinsi --</option>
+                                    @foreach($provinsis as $provinsi)
+                                        <option value="{{ $provinsi->id_provinsi }}">{{ $provinsi->nama_provinsi }}</option>
+                                    @endforeach
+                                </x-select>
+                            </div>
+                            <div>
+                                <x-label>Kota/Kabupaten</x-label>
+                                <x-select name="id_kota" id="edit_id_kota" class="kota-select" required>
+                                    <option value="">-- Pilih Kota --</option>
+                                </x-select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <x-label>Kecamatan</x-label>
+                                <x-select name="id_kecamatan" id="edit_id_kecamatan" class="kecamatan-select" required>
+                                    <option value="">-- Pilih Kecamatan --</option>
+                                </x-select>
+                            </div>
+                            <div>
+                                <x-label>Desa/Kelurahan</x-label>
+                                <x-select name="id_desa" id="edit_id_desa" class="desa-select" required>
+                                    <option value="">-- Pilih Desa --</option>
+                                </x-select>
+                            </div>
+                        </div>
+                        <div>
+                            <x-label>Detail Alamat</x-label>
+                            <x-textarea name="detail_alamat" id="edit_detail_alamat" rows="3" required placeholder="Jalan, RT/RW, patokan"></x-textarea>
+                        </div>
+                        <label class="flex items-center gap-2 text-[13px] font-bold text-g800 cursor-pointer w-fit">
+                            <input type="checkbox" name="is_utama" id="edit_is_utama" value="1" class="w-4 h-4 accent-primary rounded text-primary focus:ring-primary">
+                            Jadikan sebagai alamat utama
+                        </label>
+                        <div class="flex items-center justify-end gap-3 pt-2 border-t border-g100">
+                            <button type="button" data-close-edit-modal class="py-2.5 px-4 text-[13px] font-bold text-g500 hover:text-g800 transition-colors">Batal</button>
+                            <x-button type="submit" class="py-2.5 px-6 text-[13px]">
+                                <i class="fi fi-rr-disk"></i> Simpan Perubahan
+                            </x-button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Tambah Alamat (di luar #checkoutForm) -->
+            <div id="addAddressModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-g900/50 p-4 overflow-y-auto">
+                <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-6 my-8">
+                    <div class="flex items-center justify-between gap-3 mb-5 pb-3 border-b border-g100">
+                        <h4 class="font-heading text-lg font-extrabold text-g900 flex items-center gap-2">
+                            <i class="fi fi-rr-layer-plus text-primary"></i> Tambah Alamat Baru
+                        </h4>
+                        <button type="button" data-close-add-modal class="text-g500 hover:text-g800 text-sm font-bold transition-colors">
+                            <i class="fi fi-rr-cross-small text-lg"></i>
+                        </button>
+                    </div>
+                    <form method="POST" action="{{ route('customer.alamat.store') }}" id="checkoutAddressForm" class="grid gap-4 checkout-location-form">
+                        @csrf
+                        <input type="hidden" name="redirect_to" value="checkout">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <x-label>Label Alamat</x-label>
+                                <x-input type="text" name="label_alamat" required placeholder="Rumah" />
+                            </div>
+                            <div>
+                                <x-label>Nama Penerima</x-label>
+                                <x-input type="text" name="nama_penerima" required placeholder="Nama penerima" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <x-label>Nomor Telepon</x-label>
+                                <x-input type="text" name="nomor_telepon" required placeholder="08..." />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <x-label>Provinsi</x-label>
+                                <x-select name="id_provinsi" class="provinsi-select" required>
+                                    <option value="">-- Pilih Provinsi --</option>
+                                    @foreach($provinsis as $provinsi)
+                                        <option value="{{ $provinsi->id_provinsi }}">{{ $provinsi->nama_provinsi }}</option>
+                                    @endforeach
+                                </x-select>
+                            </div>
+                            <div>
+                                <x-label>Kota/Kabupaten</x-label>
+                                <x-select name="id_kota" class="kota-select" required disabled>
+                                    <option value="">-- Pilih Kota --</option>
+                                </x-select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <x-label>Kecamatan</x-label>
+                                <x-select name="id_kecamatan" class="kecamatan-select" required disabled>
+                                    <option value="">-- Pilih Kecamatan --</option>
+                                </x-select>
+                            </div>
+                            <div>
+                                <x-label>Desa/Kelurahan</x-label>
+                                <x-select name="id_desa" class="desa-select" required disabled>
+                                    <option value="">-- Pilih Desa --</option>
+                                </x-select>
+                            </div>
+                        </div>
+                        <div>
+                            <x-label>Detail Alamat</x-label>
+                            <x-textarea name="detail_alamat" rows="3" required placeholder="Jalan, RT/RW, patokan"></x-textarea>
+                        </div>
+                        <label class="flex items-center gap-2 text-[13px] font-bold text-g800 cursor-pointer w-fit">
+                            <input type="checkbox" name="is_utama" value="1" @checked(!$alamats->count()) class="w-4 h-4 accent-primary rounded text-primary focus:ring-primary">
+                            Jadikan sebagai alamat utama
+                        </label>
+                        <div class="flex items-center justify-end gap-3 pt-2 border-t border-g100">
+                            <button type="button" data-close-add-modal class="py-2.5 px-4 text-[13px] font-bold text-g500 hover:text-g800 transition-colors">Batal</button>
+                            <x-button type="submit" class="py-2.5 px-6 text-[13px]">
+                                <i class="fi fi-rr-disk"></i> Simpan Alamat
+                            </x-button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -374,6 +483,116 @@
             button.classList.toggle('opacity-60', !ready);
             button.classList.toggle('cursor-not-allowed', !ready);
             button.classList.toggle('pointer-events-none', !ready);
+        }
+
+        async function populateLocationSelect(url, select, valueKey, nameKey, label, selectedValue = '') {
+            select.innerHTML = `<option value="">-- Pilih ${label} --</option>`;
+            select.disabled = true;
+
+            const response = await fetch(url, {
+                headers: { 'Accept': 'application/json' }
+            });
+
+            if (!response.ok) {
+                throw new Error(`Gagal memuat data ${label.toLowerCase()}.`);
+            }
+
+            const data = await response.json();
+            data.forEach(item => {
+                const option = new Option(item[nameKey], item[valueKey]);
+                if (String(item[valueKey]) === String(selectedValue)) {
+                    option.selected = true;
+                }
+                select.add(option);
+            });
+            select.disabled = false;
+        }
+
+        function bindAddressModals() {
+            const editModal = document.getElementById('editAddressModal');
+            const editForm = document.getElementById('checkoutEditAddressForm');
+            const addModal = document.getElementById('addAddressModal');
+
+            document.querySelectorAll('[data-edit-address]').forEach(button => {
+                if (button.dataset.bound === '1') return;
+                button.dataset.bound = '1';
+
+                button.addEventListener('click', async event => {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    if (!editModal || !editForm) return;
+
+                    const d = button.dataset;
+                    editForm.action = d.action || '';
+                    document.getElementById('edit_label_alamat').value = d.label || '';
+                    document.getElementById('edit_nama_penerima').value = d.penerima || '';
+                    document.getElementById('edit_nomor_telepon').value = d.telepon || '';
+                    document.getElementById('edit_detail_alamat').value = d.detail || '';
+                    document.getElementById('edit_is_utama').checked = d.utama === '1';
+
+                    const provSelect = document.getElementById('edit_id_provinsi');
+                    const kotaSelect = document.getElementById('edit_id_kota');
+                    const kecSelect = document.getElementById('edit_id_kecamatan');
+                    const desaSelect = document.getElementById('edit_id_desa');
+
+                    provSelect.value = d.provinsi || '';
+                    editModal.classList.remove('hidden');
+
+                    try {
+                        if (d.provinsi) {
+                            await populateLocationSelect(`/locations/kotas/${d.provinsi}`, kotaSelect, 'id_kota', 'nama_kota', 'Kota', d.kota);
+                        }
+                        if (d.kota) {
+                            await populateLocationSelect(`/locations/kecamatans/${d.kota}`, kecSelect, 'id_kecamatan', 'nama_kecamatan', 'Kecamatan', d.kecamatan);
+                        }
+                        if (d.kecamatan) {
+                            await populateLocationSelect(`/locations/desas/${d.kecamatan}`, desaSelect, 'id_desa', 'nama_desa', 'Desa', d.desa);
+                        }
+                    } catch (error) {
+                        console.error(error);
+                    }
+                });
+            });
+
+            document.querySelectorAll('[data-close-edit-modal]').forEach(button => {
+                if (button.dataset.bound === '1') return;
+                button.dataset.bound = '1';
+                button.addEventListener('click', () => editModal?.classList.add('hidden'));
+            });
+
+            if (editModal && editModal.dataset.backdropBound !== '1') {
+                editModal.dataset.backdropBound = '1';
+                editModal.addEventListener('click', event => {
+                    if (event.target === editModal) {
+                        editModal.classList.add('hidden');
+                    }
+                });
+            }
+
+            document.querySelectorAll('[data-open-add-address]').forEach(button => {
+                if (button.dataset.bound === '1') return;
+                button.dataset.bound = '1';
+                button.addEventListener('click', event => {
+                    event.preventDefault();
+                    addModal?.classList.remove('hidden');
+                });
+            });
+
+            document.querySelectorAll('[data-close-add-modal]').forEach(button => {
+                if (button.dataset.bound === '1') return;
+                button.dataset.bound = '1';
+                button.addEventListener('click', () => addModal?.classList.add('hidden'));
+            });
+
+            if (addModal && addModal.dataset.backdropBound !== '1') {
+                addModal.dataset.backdropBound = '1';
+                addModal.addEventListener('click', event => {
+                    if (event.target === addModal) {
+                        addModal.classList.add('hidden');
+                    }
+                });
+            }
         }
         function calculateTotal() {
             const selected = document.querySelector('input[name="shipping_rate_choice"]:checked');
@@ -533,6 +752,7 @@
                     }
 
                     initializeLocationForms();
+                    bindAddressModals();
                     calculateTotal();
                     validateCheckoutReady();
                 } else {
@@ -549,8 +769,16 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             initializeLocationForms();
+            bindAddressModals();
             calculateTotal();
             validateCheckoutReady();
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                document.getElementById('editAddressModal')?.classList.add('hidden');
+                document.getElementById('addAddressModal')?.classList.add('hidden');
+            }
         });
     </script>
     @endpush
