@@ -20,6 +20,7 @@ Sebelum memulai, pastikan laptop Anda sudah terinstall:
 - **Composer**
 - **Node.js & NPM**
 - **Laragon/XAMPP** (Untuk database MySQL)
+  x
 
 ---
 
