@@ -10,6 +10,17 @@ Link desain Ui-Ux Project PPL Elektronik Modern
 https://ui-ux-ppl-elektronik-modern.netlify.app/
 ```
 
+Link Video Branding Project PPL Elektronik Modern
+
+```bash
+https://drive.google.com/drive/folders/1EeLwkDWBpr4cSxMibY1U-QjU2mVOddjt?usp=sharing
+```
+
+Link Laporan SRS Project PPL Elektronik Modern
+
+```bash
+https://drive.google.com/drive/folders/1a1DxePedxaJbPidGTTfmeJXj4GZTx6yh?usp=sharing
+```
 ---
 
 ## 🛠️ Persiapan Awal
@@ -31,7 +42,7 @@ Ikuti urutan perintah ini di terminal Anda:
 ### 1. Ambil Project
 
 ```bash
-git clone hhttps://github.com/JayroFadil/PPL-Elektronik-Modern.git
+git clone https://github.com/JayroFadil/PPL-E-Kelompok-1-Elektronik-Modern.git
 cd PPL-Elektronik-Modern
 ```
 
