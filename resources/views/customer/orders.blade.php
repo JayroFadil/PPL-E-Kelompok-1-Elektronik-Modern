@@ -104,7 +104,14 @@
                         <div class="flex flex-col gap-4">
                             <div>
                                 <span class="text-xs font-bold text-g500 uppercase tracking-widest mb-1 block">Pengiriman</span>
-                                <span class="text-[13px] font-semibold text-g800 flex items-center gap-1.5"><i class="fi fi-rr-truck-side text-g400"></i> {{ $pesanan->ekspedisi->nama_ekspedisi ?? '-' }} <span class="text-g400 mx-1">•</span> Rp {{ number_format($pesanan->ongkos_kirim, 0, ',', '.') }}</span>
+                                <span class="text-[13px] font-semibold text-g800 flex items-center gap-1.5 flex-wrap">
+                                    <i class="fi fi-rr-truck-side text-g400"></i> 
+                                    {{ $pesanan->ekspedisi->nama_ekspedisi ?? '-' }}
+                                    @if(!empty($pesanan->layanan_ekspedisi))
+                                        <span class="text-xs font-medium text-g500 bg-g100 px-1.5 py-0.5 rounded">({{ $pesanan->layanan_ekspedisi }})</span>
+                                    @endif
+                                    <span class="text-g400 mx-1">•</span> Rp {{ number_format($pesanan->ongkos_kirim, 0, ',', '.') }}
+                                </span>
                             </div>
                             
                             <div class="space-y-1">
@@ -148,10 +155,53 @@
                             </div>
 
                             @if ($paymentStatus !== 1 && $pesanan->status_pesanan === 'menunggu')
+	
+                            @if ($pesanan->pembayaran?->va_number)
+                                @php
+                                    $vaBank = strtolower($pesanan->pembayaran->va_bank ?? '');
+
+                                    $simulatorUrl = match ($vaBank) {
+                                        'bca' => 'https://simulator.sandbox.midtrans.com/bca/va/index',
+                                        'bni' => 'https://simulator.sandbox.midtrans.com/bni/va/index',
+                                        'bri' => 'https://simulator.sandbox.midtrans.com/openapi/va/index?bank=bri',
+                                        default => null,
+                                    };
+                                @endphp
+
+                                <div class="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-left">
+                                    <div class="mb-2 text-sm font-bold text-blue-800">
+                                        Virtual Account {{ strtoupper($vaBank) }}
+                                    </div>
+
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-bold tracking-wide text-gray-800">
+                                            {{ $pesanan->pembayaran->va_number }}
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            onclick="navigator.clipboard.writeText('{{ $pesanan->pembayaran->va_number }}').then(() => alert('Nomor VA berhasil disalin.'))"
+                                            class="rounded-lg bg-white px-3 py-2 text-xs font-bold text-blue-700 border border-blue-200">
+                                            Salin
+                                        </button>
+                                    </div>
+
+                                    @if ($simulatorUrl && !config('services.midtrans.is_production'))
+                                        <a
+                                            href="{{ $simulatorUrl }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700">
+                                            Buka Simulator {{ strtoupper($vaBank) }}
+                                        </a>
+                                    @endif
+                                </div>
+                            @endif
+
                                 <form action="{{ route('customer.orders.payment', $pesanan) }}" method="POST" class="mb-3">
                                     @csrf
                                     <button type="submit" class="inline-flex items-center gap-2 py-2 px-4 rounded-xl font-bold text-[13px] bg-primary text-white shadow-sm hover:bg-primary-dark transition-all">
-                                        <i class="fi fi-rr-credit-card"></i> Pilih Metode Pembayaran
+                                        <i class="fi fi-rr-credit-card"></i> Bayar Sekarang
                                     </button>
                                 </form>
                             @endif
@@ -196,14 +246,88 @@
                 : 'https://app.sandbox.midtrans.com';
         @endphp
         @push('scripts')
-            <script src="{{ $snapScriptHost }}/snap/snap.js?client-key={{ urlencode(config('services.midtrans.client_key')) }}"></script>
+            <style>
+                @keyframes intro_anim{
+                    0%{
+                        transform: scale(10) rotate(-20deg);
+                        opacity: 0;
+                    }
+                    70% {
+                        transform: scale(3) rotate(0deg);
+                        opacity: 1;
+                    }
+                }
+                .intro{
+                    animation: intro_anim 0.7s
+                    cubic-bezier(0.34, 1.56, 0.64,1) forwards!important;
+                }
+    @endif
+    @if (config('services.midtrans.client_key'))
+        @php
+            $snapScriptHost = config('services.midtrans.is_production')
+                ? 'https://app.midtrans.com'
+                : 'https://app.sandbox.midtrans.com';
+        @endphp
+        @push('scripts')
+            <style>
+                @keyframes intro_anim {
+                    0% {
+                        transform: scale(10) rotate(-20deg);
+                        opacity: 0;
+                    }
+                    70% {
+                        transform: scale(3) rotate(0deg);
+                        opacity: 1;
+                    }
+                }
+                .intro {
+                    animation: intro_anim 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+                }
+            </style>
+
+            {{-- Muat snap.js cukup SATU KALI saja --}}
+            <script src="{{ $snapScriptHost }}/snap/snap.js"
+                    data-client-key="{{ config('services.midtrans.client_key') }}">
+            </script>
+
+            {{-- 1. Trigger Snap jika ada session snap_token --}}
             @if (session('snap_token'))
                 <script>
                     document.addEventListener('DOMContentLoaded', () => {
                         window.snap.pay(@json(session('snap_token')), {
-                            onSuccess: () => window.location.reload(),
-                            onPending: () => window.location.reload(),
-                            onError: () => window.location.reload()
+                            onSuccess: function (result) {
+                                const orderId = (result && result.order_id) ? encodeURIComponent(result.order_id): '';
+                                window.location.href = "{{ route('customer.orders') }}?order_id=" + orderId + "&transaction_status=settlement&status_code=200";
+                            },
+                            onPending: function (result) {
+                                window.location.href = "{{ route('customer.orders') }}";
+                            },
+                            onError: function (result) {
+                                window.location.href = "{{ route('customer.orders') }}";
+                            },
+                            onClose: function () {
+                            }
+                        });
+                    });
+                </script>
+            @endif
+
+            {{-- 2. Tampilkan Popup Sukses dengan Gambar HANYA SEKALI setelah redirect/selesai --}}
+            @if (request()->query('transaction_status') === 'settlement' || request()->query('status_code') == 200)
+                <script>
+                    document.addEventListener('DOMContentLoaded', () => {
+                        Swal.fire({
+                            title: 'Pembayaran Berhasil!',
+                            text: 'Terima kasih, pembayaran Anda telah berhasil kami terima.',
+                            imageUrl: "{{ asset('image/wokee-danamasuk.png') }}",
+                            imageWidth: 150,
+                            imageHeight: 150,
+                            imageAlt: 'Sukses',
+                            customClass: { image: 'intro' },
+                            confirmButtonColor: '#1A5CFF',
+                            confirmButtonText: 'Selesai'
+                        }).then(() => {
+                            window.history.replaceState({}, document.title, "{{ route('customer.orders') }}");
                         });
                     });
                 </script>
