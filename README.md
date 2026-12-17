@@ -95,7 +95,8 @@ Buka browser: **[http://127.0.0.1:8000](http://127.0.0.1:8000)**
 
 ## Modul Pendukung
 
-*  **Laporan** : https://docs.google.com/document/d/104npTNidhV_RHcTGPsZTNr9XHpTarjFZ/edit?usp=sharing&ouid=118164019038611114452&rtpof=true&sd=true
+*  **Laporan** : https://drive.google.com/drive/folders/1bOSbi1T_TkxYizWyIXHc7kmS-IYomONV?usp=sharing
+
 *  **Video** : https://drive.google.com/file/d/1qvj1jrYyRU_enmL0tGu5jrM63_TnM4zX/view?usp=sharing
 
 Built with ❤️ by **PPL kelompok 1** (2026)
